@@ -22,15 +22,26 @@ class AllocatedStock:
     # AllocatedStock class represents a stock along with its allocation in a portfolio.
     # stock: Stock
     # allocation: The allocation (float) of the stock that should be in the portfolio.
-    # quantity: The quantity (float) of the stock in the portfolio.
 
     stock: Stock
     allocation: float
-    quantity: float
 
     def __init__(self, stock: Stock, allocation: float):
         self.stock = stock
         self.allocation = allocation
+
+
+class StockQuantity:
+    # StockQuantity class represents a stock along with the quantity of shares held.
+    # stock: Stock
+    # quantity: The quantity (float) of shares held.
+
+    stock: Stock
+    quantity: float
+
+    def __init__(self, stock: Stock, quantity: float):
+        self.stock = stock
+        self.quantity = quantity
 
 
 class Portfolio:
@@ -38,16 +49,18 @@ class Portfolio:
     # allocated_stocks: A list of AllocatedStock objects.
 
     allocated_stocks: list[AllocatedStock]
+    stocks_quantity: list[StockQuantity]
 
-    def __init__(self, allocated_stocks: list[AllocatedStock]):
+    def __init__(self, allocated_stocks: list[AllocatedStock], stocks_quantity: list[StockQuantity]):
         self.allocated_stocks = allocated_stocks
+        self.stocks_quantity = stocks_quantity
 
     def rebalance(self) -> list[dict]:
 
         # Calculate the current total portfolio value
         total_value = sum(
-            allocated.quantity * allocated.stock.get_current_price()
-            for allocated in self.allocated_stocks
+            stock.quantity * stock.stock.get_current_price()
+            for stock in self.stocks_quantity
         )
 
         transactions = []
@@ -55,10 +68,11 @@ class Portfolio:
         for allocated in self.allocated_stocks:
 
             stock = allocated.stock
-            current_price = stock.get_current_price()
+            current_price = allocated.stock.get_current_price()
+            current_stock_quantity = next((sq for sq in self.stocks_quantity if sq.stock.name == stock.name), StockQuantity(stock, 0))
 
             # Calculate the current and target values of this stock
-            current_value = allocated.quantity * current_price
+            current_value = current_stock_quantity.quantity * current_price
             target_value = total_value * allocated.allocation
 
             # Calculate how much money needs to be invested or withdrawn
